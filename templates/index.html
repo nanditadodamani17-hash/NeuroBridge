@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroBridge Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        #communication .aac-category-panel {
+            margin: 18px 0;
+        }
+
+        #communication .aac-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+            gap: 14px;
+            width: 100%;
+        }
+
+        #communication .aac-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 120px;
+            padding: 14px 10px;
+            border: 2px solid #e6e8f5;
+            border-radius: 18px;
+            background: white;
+            color: #28304a;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+            text-align: center;
+            transition: transform .2s, box-shadow .2s, border-color .2s;
+        }
+
+        #communication .aac-card:hover {
+            transform: translateY(-4px);
+            border-color: #8589e8;
+            box-shadow: 0 8px 20px #6970a51f;
+        }
+
+        #communication .aac-card.selected {
+            border-color: #6d72dc;
+            background: #f0f0ff;
+            box-shadow: 0 0 0 3px #777be522;
+        }
+
+        #communication .aac-emoji {
+            display: block;
+            font-size: 2.5rem;
+            line-height: 1.2;
+        }
+
+        #communication .aac-label {
+            display: block;
+            font-size: .98rem;
+            overflow-wrap: anywhere;
+        }
+
+        #communication .communication-scene {
+            margin-top: 22px;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #communication .scene-stage {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 245px;
+            margin: 18px 0;
+            overflow: hidden;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #eef8ff, #f8f1ff 55%, #fff5e9);
+        }
+
+        #communication .scene-main {
+            position: relative;
+            z-index: 2;
+            font-size: clamp(5rem, 13vw, 8rem);
+            animation: nbFloat 2.4s ease-in-out infinite;
+        }
+
+        #communication .scene-person {
+            font-size: 6rem;
+            animation: nbWave 1.5s ease-in-out infinite;
+        }
+
+        #communication .scene-action {
+            font-size: 6rem;
+            animation: nbAction 1.2s ease-in-out infinite;
+        }
+
+        #communication .scene-cloud {
+            position: absolute;
+            opacity: .65;
+            font-size: 2.4rem;
+            animation: nbCloud 8s ease-in-out infinite alternate;
+        }
+
+        #communication .cloud-one {
+            top: 22px;
+            left: 9%;
+        }
+
+        #communication .cloud-two {
+            bottom: 24px;
+            right: 10%;
+            animation-delay: -3s;
+        }
+
+        #communication .scene-sparkle {
+            position: absolute;
+            font-size: 1.6rem;
+            animation: nbSparkle 1.8s ease-in-out infinite alternate;
+        }
+
+        #communication .sparkle-one {
+            left: 24%;
+            top: 25%;
+        }
+
+        #communication .sparkle-two {
+            right: 23%;
+            bottom: 22%;
+            animation-delay: .7s;
+        }
+
+        #communication .scene-secondary {
+            position: absolute;
+            font-size: 2.3rem;
+            animation: nbFloat 2s ease-in-out infinite;
+        }
+
+        #communication .scene-secondary.left {
+            left: 22%;
+            top: 32%;
+        }
+
+        #communication .scene-secondary.right {
+            right: 22%;
+            bottom: 28%;
+            animation-delay: .5s;
+        }
+
+        #communication .scene-water {
+            display: flex;
+            align-items: flex-end;
+            gap: 24px;
+            position: relative;
+        }
+
+        #communication .water-pitcher {
+            font-size: 4.5rem;
+            transform: rotate(-24deg);
+            animation: nbPour 2s ease-in-out infinite;
+        }
+
+        #communication .water-glass {
+            position: relative;
+            width: 62px;
+            height: 94px;
+            border: 5px solid #65a9d6;
+            border-top: 0;
+            border-radius: 5px 5px 16px 16px;
+            overflow: hidden;
+            background: #ffffff8c;
+        }
+
+        #communication .water-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 68%;
+            background: linear-gradient(#83e1ff, #299de0);
+            animation: nbFill 2.2s ease-in-out infinite alternate;
+        }
+
+        #communication .water-bubble {
+            position: absolute;
+            bottom: 5px;
+            left: 18px;
+            z-index: 2;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: white;
+            animation: nbBubble 1.3s linear infinite;
+        }
+
+        #communication .water-bubble.b2 {
+            left: 38px;
+            animation-delay: .5s;
+        }
+
+        #communication .scene-food {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 4rem;
+        }
+
+        #communication .scene-caption h3 {
+            margin: 5px 0;
+            font-size: 1.45rem;
+        }
+
+        #communication .scene-status {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 6px 13px;
+            border-radius: 30px;
+            background: #f0efff;
+            color: #5556a8;
+            font-size: .85rem;
+        }
+
+        #communication .sentence-box {
+            min-height: 62px;
+            padding: 16px;
+            border: 2px dashed #a7a9dc;
+            border-radius: 14px;
+            background: #fbfbff;
+        }
+
+        #communication .voice-communication-panel textarea {
+            width: 100%;
+            min-height: 90px;
+            box-sizing: border-box;
+        }
+
+        @keyframes nbFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-13px); }
+        }
+
+        @keyframes nbCloud {
+            from { transform: translateX(-8px); }
+            to { transform: translateX(15px); }
+        }
+
+        @keyframes nbSparkle {
+            from { transform: scale(.7) rotate(0); opacity: .45; }
+            to { transform: scale(1.2) rotate(25deg); opacity: 1; }
+        }
+
+        @keyframes nbPour {
+            0%, 100% { transform: rotate(-18deg); }
+            45%, 65% { transform: rotate(-38deg); }
+        }
+
+        @keyframes nbFill {
+            from { height: 35%; }
+            to { height: 78%; }
+        }
+
+        @keyframes nbBubble {
+            from { transform: translateY(0); opacity: 0; }
+            20% { opacity: 1; }
+            to { transform: translateY(-75px); opacity: 0; }
+        }
+
+        @keyframes nbWave {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(7deg); }
+        }
+
+        @keyframes nbAction {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.06); }
+        }
+
+        @media(max-width: 600px) {
+            #communication .aac-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            #communication .aac-card {
+                min-height: 105px;
+            }
+
+            #communication .scene-stage {
+                min-height: 205px;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            #communication .scene-stage *,
+            #communication .aac-card {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        body.reduce-motion #communication .scene-stage *,
+        body.reduce-motion #communication .aac-card {
+            animation: none !important;
+            transition: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">🌈 NeuroBridge</div>
+
+    <div class="top-right">
+        <span>Welcome, {{ name }}</span>
+        <span class="role">{{ role|title }}</span>
+        <a href="/logout" class="logout">Logout</a>
+
+        <button onclick="toggleLargeText()" title="Increase text size">
+            A+
+        </button>
+
+        <button onclick="toggleReducedMotion()" title="Reduce animations">
+            Reduce Motion
+        </button>
+    </div>
+</header>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <h3>MAIN MENU</h3>
+
+        <button class="nav-btn active" data-page="home">🏠 Home</button>
+        <button class="nav-btn" data-page="communication">💬 Communication</button>
+        <button class="nav-btn" data-page="learning">📚 Learning Zone</button>
+        <button class="nav-btn" data-page="emotions">💗 Emotion Center</button>
+        <button class="nav-btn" data-page="image-recognition">📷 Image Recognition</button>
+        <button class="nav-btn" data-page="routine">📅 Daily Routine</button>
+        <button class="nav-btn" data-page="progress">📊 Progress</button>
+        <button class="nav-btn" data-page="parent">👨‍👩‍👧 Parent / Teacher</button>
+
+        <div class="sidebar-footer">
+            Learn • Communicate • Grow
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <!-- HOME -->
+        <section id="home" class="page active">
+
+            <div class="welcome-banner">
+                <div>
+                    <h1>Hello, {{ name }}! 👋</h1>
+                    <p>
+                        Welcome to your learning and communication space.
+                        What would you like to explore today?
+                    </p>
+                </div>
+                <div class="welcome-icon">🌈</div>
+            </div>
+
+            <h2>Explore Your Activities</h2>
+
+            <div class="feature-grid">
+
+                <div class="feature-card" onclick="showPage('communication')">
+                    <div class="feature-icon">💬</div>
+                    <h3>Communication</h3>
+                    <p>Express your needs using pictures and words.</p>
+                </div>
+
+                <div class="feature-card" onclick="showPage('learning')">
+                    <div class="feature-icon">🧠</div>
+                    <h3>Learning Zone</h3>
+                    <p>Explore lessons, games and quizzes.</p>
+                </div>
+
+                <div class="feature-card" onclick="showPage('emotions')">
+                    <div class="feature-icon">💗</div>
+                    <h3>My Feelings</h3>
+                    <p>Tell us how you feel.</p>
+                </div>
+
+                <div class="feature-card" onclick="showPage('routine')">
+                    <div class="feature-icon">📅</div>
+                    <h3>My Routine</h3>
+                    <p>See your daily activities.</p>
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h2>🌟 Today's Encouragement</h2>
+                <p id="encouragement">
+                    Every little step is a big achievement!
+                </p>
+            </div>
+        </section>
+
+
+        <!-- COMMUNICATION -->
+        <section id="communication" class="page">
+
+            <div class="section-heading">
+                <h1>💬 Communication Zone</h1>
+                <p>Choose a picture to express what you need, feel or want to do.</p>
+            </div>
+
+            <div class="aac-intro panel">
+                <h2>🌈 Picture Communication Board</h2>
+                <p>
+                    Tap any picture. You will see its animated scene
+                    and the word will be added to your sentence.
+                </p>
+            </div>
+
+            <div class="aac-category-panel panel">
+                <h2>⭐ Basic Communication</h2>
+
+                <div class="aac-grid">
+                    <button type="button" class="aac-card" data-word="I" onclick="addWord('I')">
+                        <span class="aac-emoji">🙋</span><span class="aac-label">I</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Want" onclick="addWord('Want')">
+                        <span class="aac-emoji">👉</span><span class="aac-label">Want</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Yes" onclick="addWord('Yes')">
+                        <span class="aac-emoji">👍</span><span class="aac-label">Yes</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="No" onclick="addWord('No')">
+                        <span class="aac-emoji">🙅</span><span class="aac-label">No</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Please" onclick="addWord('Please')">
+                        <span class="aac-emoji">🙏</span><span class="aac-label">Please</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Thank you" onclick="addWord('Thank you')">
+                        <span class="aac-emoji">💖</span><span class="aac-label">Thank you</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Help" onclick="addWord('Help')">
+                        <span class="aac-emoji">🆘</span><span class="aac-label">Help</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="More" onclick="addWord('More')">
+                        <span class="aac-emoji">➕</span><span class="aac-label">More</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="aac-category-panel panel">
+                <h2>🍎 Food &amp; Drinks</h2>
+
+                <div class="aac-grid">
+                    <button type="button" class="aac-card" data-word="Water" onclick="addWord('Water')">
+                        <span class="aac-emoji">💧</span><span class="aac-label">Water</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Milk" onclick="addWord('Milk')">
+                        <span class="aac-emoji">🥛</span><span class="aac-label">Milk</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Juice" onclick="addWord('Juice')">
+                        <span class="aac-emoji">🧃</span><span class="aac-label">Juice</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Apple" onclick="addWord('Apple')">
+                        <span class="aac-emoji">🍎</span><span class="aac-label">Apple</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Banana" onclick="addWord('Banana')">
+                        <span class="aac-emoji">🍌</span><span class="aac-label">Banana</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Bread" onclick="addWord('Bread')">
+                        <span class="aac-emoji">🍞</span><span class="aac-label">Bread</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Rice" onclick="addWord('Rice')">
+                        <span class="aac-emoji">🍚</span><span class="aac-label">Rice</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Food" onclick="addWord('Food')">
+                        <span class="aac-emoji">🍱</span><span class="aac-label">Food</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Snack" onclick="addWord('Snack')">
+                        <span class="aac-emoji">🍪</span><span class="aac-label">Snack</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="dinner" onclick="addWord('dinner')">
+                        <span class="aac-emoji">🍲</span><span class="aac-label">dinner</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Breakfast" onclick="addWord('Breakfast')">
+                        <span class="aac-emoji">🍳</span><span class="aac-label">Breakfast</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Tea" onclick="addWord('Tea')">
+                        <span class="aac-emoji">🍵</span><span class="aac-label">Tea</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Coffee" onclick="addWord('Coffee')">
+                        <span class="aac-emoji">☕</span><span class="aac-label">Coffee</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="IceCream" onclick="addWord('IceCream')">
+                        <span class="aac-emoji">🍦</span><span class="aac-label">Ice Cream</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Chocolate" onclick="addWord('Chocolate')">
+                        <span class="aac-emoji">🍫</span><span class="aac-label">Chocolate</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Sweets" onclick="addWord('Sweets')">
+                        <span class="aac-emoji">🍬</span><span class="aac-label">Sweets</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Finished eating" onclick="addWord('Finished eating')">
+                        <span class="aac-emoji">🍽️</span><span class="aac-label">Finished eating</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="aac-category-panel panel">
+                <h2>👨‍👩‍👧 People</h2>
+
+                <div class="aac-grid">
+                    <button type="button" class="aac-card" data-word="Mom" onclick="addWord('Mom')">
+                        <span class="aac-emoji">👩</span><span class="aac-label">Mom</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Dad" onclick="addWord('Dad')">
+                        <span class="aac-emoji">👨</span><span class="aac-label">Dad</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Teacher" onclick="addWord('Teacher')">
+                        <span class="aac-emoji">👩‍🏫</span><span class="aac-label">Teacher</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Friend" onclick="addWord('Friend')">
+                        <span class="aac-emoji">🧒</span><span class="aac-label">Friend</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Doctor" onclick="addWord('Doctor')">
+                        <span class="aac-emoji">🧑‍⚕️</span><span class="aac-label">Doctor</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Grandma" onclick="addWord('Grandma')">
+                        <span class="aac-emoji">👵</span><span class="aac-label">Grandma</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Grandpa" onclick="addWord('Grandpa')">
+                        <span class="aac-emoji">👴</span><span class="aac-label">Grandpa</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Baby" onclick="addWord('Baby')">
+                        <span class="aac-emoji">👶</span><span class="aac-label">Baby</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="aac-category-panel panel">
+                <h2>🏃 Daily Actions &amp; Needs</h2>
+
+                <div class="aac-grid">
+                    <button type="button" class="aac-card" data-word="Play" onclick="addWord('Play')">
+                        <span class="aac-emoji">🧸</span><span class="aac-label">Play</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Sleep" onclick="addWord('Sleep')">
+                        <span class="aac-emoji">😴</span><span class="aac-label">Sleep</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Rest" onclick="addWord('Rest')">
+                        <span class="aac-emoji">🛏️</span><span class="aac-label">Rest</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Toilet" onclick="addWord('Toilet')">
+                        <span class="aac-emoji">🚻</span><span class="aac-label">Toilet</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Wash hands" onclick="addWord('Wash hands')">
+                        <span class="aac-emoji">🧼</span><span class="aac-label">Wash hands</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Brush teeth" onclick="addWord('Brush teeth')">
+                        <span class="aac-emoji">🪥</span><span class="aac-label">Brush teeth</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Read" onclick="addWord('Read')">
+                        <span class="aac-emoji">📖</span><span class="aac-label">Read</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Draw" onclick="addWord('Draw')">
+                        <span class="aac-emoji">🎨</span><span class="aac-label">Draw</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Music" onclick="addWord('Music')">
+                        <span class="aac-emoji">🎵</span><span class="aac-label">Music</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Outside" onclick="addWord('Outside')">
+                        <span class="aac-emoji">🌳</span><span class="aac-label">Outside</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Go home" onclick="addWord('Go home')">
+                        <span class="aac-emoji">🏠</span><span class="aac-label">Go home</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Stop" onclick="addWord('Stop')">
+                        <span class="aac-emoji">✋</span><span class="aac-label">Stop</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Wait" onclick="addWord('Wait')">
+                        <span class="aac-emoji">⏳</span><span class="aac-label">Wait</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Break" onclick="addWord('Break')">
+                        <span class="aac-emoji">🧘</span><span class="aac-label">Break</span>
+                    </button>
+                    <button type="button" class="aac-card" data-word="Finished" onclick="addWord('Finished')">
+                        <span class="aac-emoji">✅</span><span class="aac-label">Finished</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="communication-scene panel" id="communicationScene" aria-live="polite">
+
+                <div class="scene-heading">
+                    <h2 id="sceneTitle">🌈 Welcome to Communication World!</h2>
+                    <p id="sceneDescription">
+                        Choose any picture above to see its animated action.
+                    </p>
+                    <span id="sceneStatus" class="scene-status">
+                        Ready to explore
+                    </span>
+                </div>
+
+                <div class="scene-stage" id="sceneStage">
+                    <div class="scene-cloud cloud-one">☁️</div>
+                    <div class="scene-cloud cloud-two">☁️</div>
+                    <div class="scene-main" id="sceneMainEmoji">🌈</div>
+                    <div class="scene-sparkle sparkle-one">✨</div>
+                    <div class="scene-sparkle sparkle-two">⭐</div>
+                </div>
+
+                <div class="scene-caption">
+                    <h3 id="sceneWord">Choose a picture</h3>
+                    <p id="sceneCaption">The animated picture will appear here.</p>
+                </div>
+            </div>
+
+            <div class="panel voice-communication-panel">
+                <h2>🎤 Voice Communication</h2>
+
+                <textarea id="voiceText"
+                          placeholder="Type your message here..."></textarea>
+
+                <div class="button-row">
+                    <button type="button" onclick="speakText()">
+                        🔊 Read Text
+                    </button>
+
+                    <button type="button" onclick="startSpeechRecognition()">
+                        🎤 Speak to Text
+                    </button>
+                </div>
+
+                <p id="speechStatus" class="status-text" aria-live="polite"></p>
+            </div>
+
+            <div class="panel sentence-builder-panel">
+                <h2>🧩 Build a Sentence</h2>
+                <p>Choose pictures above. Your words will appear here in order.</p>
+
+                <div id="sentence" class="sentence-box" aria-live="polite">
+                    Your sentence will appear here.
+                </div>
+
+                <div class="button-row">
+                    <button type="button" onclick="speakSentence()">
+                        🔊 Speak
+                    </button>
+
+                    <button type="button" onclick="saveSentence()">
+                        💾 Save
+                    </button>
+
+                    <button type="button" class="secondary-btn" onclick="clearSentence()">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- LEARNING -->
+        <section id="learning" class="page">
+
+            <div class="section-heading">
+                <h1>📚 Interactive Learning Zone</h1>
+                <p>Learn new things through pictures and activities.</p>
+            </div>
+
+            <div class="topic-grid">
+                <button onclick="startQuiz('Colors')">🎨 Colors</button>
+                <button onclick="startQuiz('Shapes')">🔷 Shapes</button>
+                <button onclick="startQuiz('Numbers')">🔢 Numbers</button>
+                <button onclick="startQuiz('Animals')">🐘 Animals</button>
+                <button onclick="startQuiz('Fruits')">🍎 Fruits</button>
+                <button onclick="startQuiz('Alphabets')">🔤 Alphabets</button>
+            </div>
+
+            <div class="panel quiz-panel" id="quizPanel">
+                <h2 id="quizTitle">Choose a learning topic</h2>
+
+                <div id="quizQuestion">
+                    Select a topic above to begin.
+                </div>
+
+                <div id="quizOptions"></div>
+                <p id="quizFeedback"></p>
+
+                <button id="nextQuestion"
+                        class="primary-btn"
+                        onclick="nextQuizQuestion()"
+                        hidden>
+                    Next Question →
+                </button>
+            </div>
+
+            <div class="panel">
+                <h2>🤖 AI Learning Recommendations</h2>
+
+                <div id="recommendations">
+                    Complete some learning activities to receive recommendations.
+                </div>
+
+                <button onclick="loadRecommendations()">
+                    Get Recommendations
+                </button>
+            </div>
+
+        </section>
+
+
+        <!-- EMOTIONS -->
+        <section id="emotions" class="page">
+
+            <div class="section-heading">
+                <h1>💗 Emotion Center</h1>
+                <p>How are you feeling today?</p>
+                <p>You can choose more than one feeling over time.</p>
+            </div>
+
+            <div class="emotion-grid">
+                <button onclick="selectEmotion('Happy')">😊<span>Happy</span></button>
+                <button onclick="selectEmotion('Sad')">😢<span>Sad</span></button>
+                <button onclick="selectEmotion('Angry')">😠<span>Angry</span></button>
+                <button onclick="selectEmotion('Scared')">😨<span>Scared</span></button>
+                <button onclick="selectEmotion('Tired')">😴<span>Tired</span></button>
+                <button onclick="selectEmotion('Calm')">😌<span>Calm</span></button>
+                <button onclick="selectEmotion('Excited')">🤩<span>Excited</span></button>
+                <button onclick="selectEmotion('Confused')">😕<span>Confused</span></button>
+            </div>
+
+            <div class="panel">
+                <h2 id="emotionMessage">Your feelings matter ❤️</h2>
+            </div>
+        </section>
+
+
+        <!-- IMAGE RECOGNITION -->
+        <section id="image-recognition" class="page-section">
+
+            <div class="section-header">
+                <h2>AI Image Recognition</h2>
+                <p>Take a photo or upload an image to identify objects.</p>
+            </div>
+
+            <div class="recognition-container">
+
+                <div class="recognition-options">
+                    <button type="button" onclick="startCamera()">
+                        Start Camera
+                    </button>
+
+                    <button type="button" onclick="capturePhoto()">
+                        Capture Photo
+                    </button>
+
+                    <button type="button" onclick="stopCamera()">
+                        Stop Camera
+                    </button>
+                </div>
+
+                <div class="camera-container">
+                    <video id="cameraPreview"
+                           autoplay
+                           playsinline
+                           style="display:none; width:100%; max-width:450px;">
+                    </video>
+
+                    <canvas id="cameraCanvas" style="display:none;"></canvas>
+                </div>
+
+                <div class="upload-container">
+                    <label for="imageInput">Or upload an image:</label>
+                    <input type="file"
+                           id="imageInput"
+                           accept="image/png,image/jpeg,image/webp">
+                </div>
+
+                <div id="imagePreview"></div>
+
+                <div class="recognition-options">
+                    <button type="button" onclick="recognizeImage()">
+                        Recognize Image
+                    </button>
+
+                    <button type="button" onclick="retakePhoto()">
+                        Retake / Choose Another
+                    </button>
+                </div>
+
+                <div id="recognitionResult"></div>
+
+            </div>
+        </section>
+
+
+        <!-- DAILY ROUTINE DASHBOARD -->
+        <section id="routine" class="page">
+
+            <div class="section-heading">
+                <h1>📅 Daily Routine Dashboard</h1>
+                <p>Follow your activities one step at a time!</p>
+            </div>
+
+            <div class="routine-dashboard">
+
+                <!-- ROUTINE HEADER -->
+                <div class="routine-header">
+                    <div>
+                        <h2>My Daily Routine 🌈</h2>
+                        <p>Every small step is an achievement!</p>
+                    </div>
+
+                    <div class="routine-date">
+                        <span>📅</span>
+                        <span id="routineDate"></span>
+                    </div>
+                </div>
+
+                <!-- DAILY PROGRESS -->
+                <div class="routine-progress-box">
+
+                    <div class="routine-progress-heading">
+                        <h3>Today's Progress</h3>
+                        <strong id="routinePercentage">0%</strong>
+                    </div>
+
+                    <div class="routine-progress-track">
+                        <div id="routineProgressBar"
+                             class="routine-progress-fill"
+                             style="width: 0%">
+                        </div>
+                    </div>
+
+                    <div class="routine-progress-details">
+                        <span id="routineCompleted">0 Completed</span>
+                        <span id="routinePending">0 Pending</span>
+                    </div>
+
+                </div>
+
+                <!-- ACTIVITY LIST -->
+                <div class="routine-list-heading">
+                    <h3>📝 My Activities</h3>
+                    <span id="routineCount">0 Activities</span>
+                </div>
+
+                <div id="routineList" class="routine-list">
+                    <p class="routine-empty">Loading your activities...</p>
+                </div>
+
+                <!-- ADD ACTIVITY FORM -->
+                <div class="routine-add-box">
+
+                    <h3>➕ Add a New Activity</h3>
+
+                    <form id="routineForm">
+
+                        <label for="newActivity">Activity Name</label>
+
+                        <input
+                            type="text"
+                            id="newActivity"
+                            placeholder="Enter activity name"
+                            maxlength="100"
+                            required
+                        >
+
+                        <label for="routineDescription">Description</label>
+
+                        <input
+                            type="text"
+                            id="routineDescription"
+                            placeholder="Enter description"
+                            maxlength="300"
+                        >
+
+                        <label for="routineTime">Activity Time</label>
+
+                        <input
+                            type="time"
+                            id="routineTime"
+                            required
+                        >
+
+                        <button type="submit" class="routine-add-button">
+                            + Add Activity
+                        </button>
+
+                        <p id="routineMessage" aria-live="polite"></p>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROGRESS -->
+        
+<!-- PROGRESS DASHBOARD -->
+<section id="progress" class="page">
+
+    <div class="section-heading">
+        <h1>📊 My Progress Dashboard</h1>
+        <p>Track learning achievements, daily activities and improvement.</p>
+    </div>
+
+    <!-- OVERVIEW CARDS -->
+    <div class="progress-stats-grid">
+
+        <div class="progress-stat-card">
+            <div class="progress-stat-icon">📝</div>
+            <h3>Total Attempts</h3>
+            <strong id="totalAttempts">0</strong>
+            <p>Learning activities attempted</p>
+        </div>
+
+        <div class="progress-stat-card">
+            <div class="progress-stat-icon">⭐</div>
+            <h3>Correct Answers</h3>
+            <strong id="totalCorrect">0</strong>
+            <p>Questions answered correctly</p>
+        </div>
+
+        <div class="progress-stat-card">
+            <div class="progress-stat-icon">🎯</div>
+            <h3>Overall Accuracy</h3>
+            <strong id="overallAccuracy">0%</strong>
+            <p>Learning accuracy</p>
+        </div>
+
+        <div class="progress-stat-card">
+            <div class="progress-stat-icon">🔥</div>
+            <h3>Learning Streak</h3>
+            <strong id="learningStreak">0 Days</strong>
+            <p>Consecutive days of learning</p>
+        </div>
+
+    </div>
+
+    <!-- DAILY ROUTINE SUMMARY -->
+    <div class="panel progress-routine-panel">
+        <div class="progress-panel-heading">
+            <div>
+                <h2>📅 Daily Routine Progress</h2>
+                <p>Track the activities completed today.</p>
+            </div>
+            <span id="routineProgressText">0%</span>
+        </div>
+
+        <div class="progress-track">
+            <div id="routineProgressFill" class="progress-fill"></div>
+        </div>
+
+        <div class="progress-routine-details">
+            <span id="routineProgressCompleted">0 Completed</span>
+            <span id="routineProgressPending">0 Pending</span>
+        </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="progress-chart-grid">
+
+        <div class="panel progress-chart-panel">
+            <h2>📚 Topic-wise Performance</h2>
+            <p>See your performance in different learning topics.</p>
+            <div class="progress-chart-container">
+                <canvas id="progressChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel progress-chart-panel">
+            <h2>📈 Learning Trend</h2>
+            <p>Track your recent quiz accuracy.</p>
+            <div class="progress-chart-container">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- LEARNING INSIGHTS -->
+    <div class="panel progress-insights">
+        <h2>💡 Learning Insights</h2>
+        <div id="learningInsights">
+            Complete some learning activities to see your insights.
+        </div>
+    </div>
+
+    <!-- RECENT ACTIVITY -->
+    <div class="panel">
+        <div class="progress-panel-heading">
+            <div>
+                <h2>🕒 Recent Learning Activity</h2>
+                <p>Your latest learning attempts.</p>
+            </div>
+        </div>
+
+        <div id="recentActivity">
+            <p>No learning activity available yet.</p>
+        </div>
+    </div>
+
+    <!-- EMOTION HISTORY -->
+    <div class="panel">
+        <h2>💗 Emotion History</h2>
+        <p>Previously recorded emotion selections.</p>
+        <div id="emotionHistory">
+            No emotion records available.
+        </div>
+    </div>
+
+    <div class="progress-refresh-area">
+        <button type="button" onclick="loadProgress()">
+            🔄 Refresh Progress
+        </button>
+    </div>
+
+</section>
+
+        <!-- PARENT / TEACHER -->
+        <section id="parent" class="page">
+
+            <div class="section-heading">
+                <h1>👨‍👩‍👧 Parent / Teacher Dashboard</h1>
+                <p>Monitor learning activity and progress.</p>
+            </div>
+
+            <div id="parentContent">
+                <button onclick="loadChildren()">
+                    View Child Learning Reports
+                </button>
+
+                <div id="childrenReports"></div>
+            </div>
+        </section>
+
+
+        <footer class="footer">
+            NeuroBridge © 2026 | Learn • Communicate • Grow
+        </footer>
+
+    </main>
+</div>
+
+<!-- Load app.js first -->
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+<!-- Load animation integration after app.js -->
+<script src="{{ url_for('static', filename='animations.js') }}"></script>
+
+</body>
+</html>

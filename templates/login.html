@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NeuroBridge | Welcome Garden</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="neuro-login-page">
+
+    <div class="garden-background">
+
+        <!-- Sky -->
+        <div class="sun"></div>
+
+        <div class="cloud cloud-one">☁️</div>
+        <div class="cloud cloud-two">☁️</div>
+        <div class="cloud cloud-three">☁️</div>
+
+        <!-- Flying butterflies -->
+        <div class="butterfly butterfly-one">🦋</div>
+        <div class="butterfly butterfly-two">🦋</div>
+        <div class="butterfly butterfly-three">🦋</div>
+
+        <!-- Floating flowers -->
+        <div class="floating-flower flower-one">🌸</div>
+        <div class="floating-flower flower-two">🌼</div>
+        <div class="floating-flower flower-three">🌺</div>
+        <div class="floating-flower flower-four">🌻</div>
+
+        <!-- Garden plants -->
+        <div class="garden-plant plant-left">🌿</div>
+        <div class="garden-plant plant-right">🌴</div>
+
+        <!-- Ground -->
+        <div class="garden-ground"></div>
+
+    </div>
+
+
+    <main class="login-layout">
+
+        <!-- LEFT WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div class="brand-logo">
+                <span class="brand-icon">🌈</span>
+                <span>NeuroBridge</span>
+            </div>
+
+            <div class="welcome-content">
+
+                <span class="welcome-label">
+                    ✨ A world of learning and friendship
+                </span>
+
+                <h1>
+                    Every mind is
+                    <span>beautifully unique.</span>
+                </h1>
+
+                <p class="welcome-description">
+                    Explore, communicate, learn and grow in a
+                    colorful world designed to make every child
+                    feel special.
+                </p>
+
+                <div class="animal-world">
+
+                    <div class="animal bunny">
+                        🐰
+                        <span class="animal-shadow"></span>
+                    </div>
+
+                    <div class="animal bear">
+                        🐻
+                        <span class="animal-shadow"></span>
+                    </div>
+
+                    <div class="animal butterfly-character">
+                        🦋
+                    </div>
+
+                    <div class="animal bird">
+                        🐦
+                    </div>
+
+                    <div class="little-flower">
+                        🌷
+                    </div>
+
+                </div>
+
+                <div class="welcome-message">
+                    <span>💚</span>
+                    Every little step is a big achievement!
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT LOGIN CARD -->
+        <section class="login-section">
+
+            <div class="login-card">
+
+                <div class="card-decoration decoration-top">
+                    ✨
+                </div>
+
+                <div class="login-heading">
+
+                    <div class="login-avatar">
+                        🌻
+                    </div>
+
+                    <h2>Welcome to NeuroBridge!</h2>
+
+                    <p>
+                        Let's begin your wonderful journey.
+                    </p>
+
+                </div>
+
+
+                {% if error %}
+                <div class="login-error">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+
+                <form action="{{ url_for('login') }}"
+                      method="POST"
+                      class="garden-login-form">
+
+                    <label for="name">
+                        What should we call you?
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">😊</span>
+
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="Enter your name"
+                            autocomplete="name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <label for="role">
+                        I am a...
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">🌈</span>
+
+                        <select id="role" name="role" required>
+
+                            <option value="child">
+                                🧒 Child
+                            </option>
+
+                            <option value="parent">
+                                👨‍👩‍👧 Parent
+                            </option>
+
+                            <option value="teacher">
+                                👩‍🏫 Teacher
+                            </option>
+
+                
+                        </select>
+
+                    </div>
+
+
+                    <button type="submit" class="garden-login-btn">
+
+                        Let's Explore!
+
+                        <span>➜</span>
+
+                    </button>
+
+                </form>
+
+
+                <div class="login-footer">
+
+                    <span>🌱</span>
+
+                    A safe and friendly space to learn and grow.
+
+                </div>
+
+
+                <div class="card-decoration decoration-bottom">
+                    🌸
+                </div>
+
+            </div>
+
+            <p class="bottom-note">
+                Made with 💗 for every unique mind
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <script>
+
+        // Gentle movement of butterflies
+        document.querySelectorAll(".butterfly").forEach(
+            (butterfly, index) => {
+
+                butterfly.style.animationDelay =
+                    (index * 1.2) + "s";
+
+            }
+        );
+
+
+        // Gentle animal interaction
+        document.querySelectorAll(".animal").forEach(animal => {
+
+            animal.addEventListener("click", () => {
+
+                animal.classList.remove("animal-pop");
+
+                void animal.offsetWidth;
+
+                animal.classList.add("animal-pop");
+
+            });
+
+        });
+
+
+        // Welcome interaction
+        const nameInput = document.getElementById("name");
+
+        nameInput.addEventListener("input", () => {
+
+            const heading =
+                document.querySelector(".login-heading h2");
+
+            const name = nameInput.value.trim();
+
+            heading.textContent = name
+                ? "Hello, " + name + "! 🌻"
+                : "Welcome to NeuroBridge!";
+
+        });
+
+    </script>
+
+</body>
+</html>

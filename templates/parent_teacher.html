@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroBridge | Parent & Teacher Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='parent_teacher.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">N</div>
+            <div>
+                <h2>NeuroBridge</h2>
+                <small>Progress Monitoring</small>
+            </div>
+        </div>
+
+        <div class="side-label">DASHBOARD</div>
+
+        <button class="nav-link active" data-section="overview">
+            <span>▦</span> Overview
+        </button>
+
+        <button class="nav-link" data-section="learning">
+            <span>▤</span> Learning Progress
+        </button>
+
+        <button class="nav-link" data-section="routines">
+            <span>◷</span> Daily Routine
+        </button>
+
+        <button class="nav-link" data-section="communication">
+            <span>☏</span> Communication
+        </button>
+
+        <button class="nav-link" data-section="recommendations">
+            <span>✦</span> Recommendations
+        </button>
+
+        <div class="sidebar-bottom">
+            <div class="user-card">
+                <div class="avatar" id="userAvatar">U</div>
+                <div>
+                    <strong>{{ name }}</strong>
+                    <small>{{ role }}</small>
+                </div>
+            </div>
+
+            <a class="logout" href="{{ url_for('logout') }}">↪ Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Student Monitoring</h1>
+                <p>Track learning, communication and daily activities.</p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="role-chip">{{ role }} Account</span>
+                <div class="avatar large">{{ name[:1]|upper }}</div>
+            </div>
+        </header>
+
+        <section class="student-toolbar">
+            <div>
+                <label for="studentSelect">Select Child / Student</label>
+                <select id="studentSelect">
+                    <option value="">Loading students...</option>
+                </select>
+            </div>
+
+            <div class="student-name" id="selectedStudentName">
+                Select a student to view reports
+            </div>
+
+            <button id="refreshBtn" class="refresh-btn">↻ Refresh</button>
+        </section>
+
+        <div id="loadingMessage" class="message">Loading student information...</div>
+        <div id="errorMessage" class="message error" hidden></div>
+
+        <div id="reportContent" hidden>
+
+            <section class="content-section active" id="overview">
+                <div class="section-heading">
+                    <div>
+                        <h2>Overview</h2>
+                        <p>Summary of the selected student's activities.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card purple">
+                        <div class="stat-icon">▤</div>
+                        <span>Total Quiz Attempts</span>
+                        <strong id="totalQuizzes">0</strong>
+                        <small>Learning activities</small>
+                    </div>
+
+                    <div class="stat-card blue">
+                        <div class="stat-icon">◎</div>
+                        <span>Average Accuracy</span>
+                        <strong id="averageAccuracy">0%</strong>
+                        <small>Quiz performance</small>
+                    </div>
+
+                    <div class="stat-card green">
+                        <div class="stat-icon">✓</div>
+                        <span>Routine Completion</span>
+                        <strong id="routinePercentage">0%</strong>
+                        <small id="routineCount">0 completed</small>
+                    </div>
+
+                    <div class="stat-card orange">
+                        <div class="stat-icon">☏</div>
+                        <span>Communication Activities</span>
+                        <strong id="communicationCount">0</strong>
+                        <small>Recorded activities</small>
+                    </div>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <h3>Learning Performance</h3>
+                            <span>Quiz accuracy</span>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <h3>Routine Completion</h3>
+                            <span>Completed vs pending</span>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="routineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Recent Learning Activities</h3>
+                        <span>Latest quiz records</span>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Topic</th>
+                                    <th>Score</th>
+                                    <th>Accuracy</th>
+                                    <th>Level</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentProgress">
+                                <tr><td colspan="5">No records available.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-section" id="learning">
+                <div class="section-heading">
+                    <div>
+                        <h2>Learning Progress</h2>
+                        <p>Understand performance across different topics.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Topic-wise Performance</h3>
+                    </div>
+
+                    <div id="topicPerformance" class="topic-list">
+                        <p>No topic records available.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Complete Learning History</h3>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Topic</th>
+                                    <th>Score</th>
+                                    <th>Total</th>
+                                    <th>Accuracy</th>
+                                    <th>Learning Level</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="learningHistory">
+                                <tr><td colspan="6">No records available.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-section" id="routines">
+                <div class="section-heading">
+                    <div>
+                        <h2>Daily Routine</h2>
+                        <p>Monitor the completion of daily activities.</p>
+                    </div>
+                </div>
+
+                <div class="routine-summary">
+                    <div>
+                        <span>Completed Activities</span>
+                        <strong id="routineCompletedLarge">0</strong>
+                    </div>
+                    <div>
+                        <span>Total Activities</span>
+                        <strong id="routineTotalLarge">0</strong>
+                    </div>
+                    <div>
+                        <span>Completion Rate</span>
+                        <strong id="routineRateLarge">0%</strong>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Activity Schedule</h3>
+                    </div>
+
+                    <div id="routineList" class="routine-list">
+                        <p>No routine records available.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-section" id="communication">
+                <div class="section-heading">
+                    <div>
+                        <h2>Communication Activity</h2>
+                        <p>Review recorded AAC communication messages.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Recent Communication History</h3>
+                    </div>
+
+                    <div id="communicationList" class="communication-list">
+                        <p>No communication records available.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-section" id="recommendations">
+                <div class="section-heading">
+                    <div>
+                        <h2>AI Learning Recommendations</h2>
+                        <p>Suggested next steps based on recorded performance.</p>
+                    </div>
+                </div>
+
+                <div id="recommendationList" class="recommendation-list">
+                    <p>Recommendations will appear here.</p>
+                </div>
+            </section>
+
+        </div>
+
+        <footer>
+            NeuroBridge · AI Enhanced Multimodal Communication and Adaptive Learning
+        </footer>
+
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='parent_teacher.js') }}"></script>
+</body>
+</html>
